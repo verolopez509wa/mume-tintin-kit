@@ -1,0 +1,41 @@
+#nop ===========================================================================
+#nop mume-tintin-kit configuration.  Copy this file to config.tin and edit it.
+#nop Nothing in this kit contains a host, port or account detail. You fill
+#nop in the two connection values below (look them up on MUME's own website).
+#nop ===========================================================================
+
+#nop --- Connection (REQUIRED) ---
+#var mume_host {YOUR_MUME_HOST}
+#var mume_port {YOUR_MUME_PORT}
+
+#nop --- Where the kit keeps its pause flag and connection log ---
+#var mume_state_dir {state}
+
+#nop --- Reconnect ---
+#nop Seconds to wait after a disconnect before reconnecting.
+#var mume_reconnect_delay 8
+
+#nop --- Dead-link watchdog ---
+#nop If nothing arrives from the server for mume_wd_limit seconds, drop the
+#nop link (the reconnect logic then takes over). It is checked every
+#nop mume_wd_every seconds. The limit must be larger than the keepalive
+#nop interval below, or a quiet but healthy link will be dropped.
+#var mume_wd_limit 180
+#var mume_wd_every 30
+
+#nop --- In-game keepalive (only runs after the login text below is seen) ---
+#var mume_ka_score_every 90
+#var mume_ka_info_every 600
+#var mume_login_pattern {Welcome to the land of Middle-earth}
+
+#nop --- Settings sent once after login (edit or empty these as you like) ---
+#nop Brief mode shortens room descriptions. The other two are MUME "change"
+#nop options that keep your character in the world during a link drop and
+#nop cut description spam. Use "help change" in game to check them.
+#var mume_login_cmd_1 {brief}
+#var mume_login_cmd_2 {change linkdrop 0}
+#var mume_login_cmd_3 {change spam description off}
+
+#nop --- Logout guard ---
+#nop Seconds after "rent" or "quit" before the pause flag is cleared again, if you are still connected.
+#var mume_pause_clear_after 15
