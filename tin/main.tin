@@ -1,0 +1,33 @@
+#nop ===========================================================================
+#nop mume-tintin-kit entry point. Start it with:  bin/mume-kit
+#nop Runs in tintin's global session. Defines settings, reconnect events and
+#nop the "mume_connect" alias, then connects.
+#nop Set  #var mume_no_connect 1  before reading this file to load without
+#nop connecting (the tests do that).
+#nop ===========================================================================
+
+#config {speedwalk} {off}
+#config {packet patch} {1.0}
+#config {command echo} {on}
+
+#nop Config file: tin/../config.tin unless mume_config was set beforehand.
+#if {&{mume_config} == 0} {#var mume_config {config.tin}}
+#read {$mume_config}
+
+#nop Where tintin actually connects. bin/mume-kit --proxy writes state/proxy.tin
+#nop to point these at the local keepalive proxy instead of the game host.
+#var mume_connect_host {$mume_host}
+#var mume_connect_port {$mume_port}
+#script {mume_proxy_chk} {test -f state/proxy.tin && echo 1 || echo 0}
+#if {"$mume_proxy_chk[1]" == "1"} {#read {state/proxy.tin}}
+#read {tin/reconnect.tin}
+
+#alias {mume_connect} {
+  #if {"$mume_host" == "YOUR_MUME_HOST" || "$mume_port" == "YOUR_MUME_PORT"} {
+    #showme <118> [mume] Set mume_host and mume_port in config.tin first.
+  } {
+    mume_reconnect
+  }
+}
+
+#if {&{mume_no_connect} == 0 || "$mume_no_connect" != "1"} {mume_connect}
