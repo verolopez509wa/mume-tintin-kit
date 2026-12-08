@@ -58,11 +58,18 @@ tests/               run_tests.py and fake_mud.py (a local test double, never a 
 
 ## Status
 
-Early and small. The test suite (43 checks) passes on Debian Linux with tintin++ 2.02.20,
-using only a local fake server. This public version has **not** been run against the real
-game, and Windows and macOS are untested. The ideas come from a private setup used for
-hands-on play sessions. The travel routes are carried over from it and not re-verified here.
-Bug reports and fixes are welcome.
+Early and small. The test suite (43 checks) passes on Debian Linux with tintin++ 2.02.20
+and 2.02.41, using only a local fake server.
+
+Tested live on MUME (one short session, Dec 8 2026): connect through the keepalive proxy,
+login handling and settings, keepalive over an 8 minute idle, four travel macros
+(`go_inn`, `go_commissary`, `comm_board`, `inn_board`) and the pause-aware logout guard on
+`rent`. Not verified live: the dead-link watchdog recovery (no real link drop happened;
+it is tested only against the fake server), the other travel routes, and the reconnect
+after an unplanned drop. Windows and macOS are untested.
+
+The ideas come from a private setup used for hands-on play sessions. Bug reports and fixes
+are welcome.
 
 ## License
 
