@@ -1,0 +1,96 @@
+#nop ========================================================================
+#nop MANUAL helpers: fired by YOU, on purpose.
+#nop NO auto-combat. NO auto-flee loops. NO kill-on-arrive. NO triggers that
+#nop send commands. (MUME's rules forbid automating play decisions: keep it so.)
+#nop Prefix "z" keeps these short aliases from clashing with game commands.
+#nop ========================================================================
+
+#nop --- Status / perception ---
+#alias {zs}   {score}
+#alias {zst}  {stat}
+#alias {zi}   {info}
+#alias {zl}   {look}
+#alias {zeq}  {eq}
+#alias {zinv} {i}
+#alias {zt}   {time}
+#alias {zwho} {who}
+#alias {zcon} {consider %1}
+#alias {zex}  {exits}
+
+#nop --- Combat INTENT macros (YOU decide when to fire each one) ---
+#alias {zh}    {hit %1}
+#alias {zk}    {kill %1}
+#alias {zb}    {bash %1}
+#alias {zbd}   {bash disengage %1}
+#alias {zf}    {flee}
+#alias {zfon}  {flee on}
+#alias {zfoff} {flee off}
+#alias {zdis}  {disengage}
+#alias {zres}  {rescue %1}
+#alias {zass}  {assist %1}
+#alias {zprot} {protect %1}
+
+#nop --- Mood / wimpy (intentional, not automatic) ---
+#alias {zwimpy} {change wimpy %1}
+#alias {zmood}  {change mood %1}
+#alias {zmw}    {change mood wimpy}
+#alias {zmn}    {change mood normal}
+#alias {zmb}    {change mood brave}
+#nop (No berserk alias on purpose: type it deliberately if you ever need it.)
+
+#nop --- Recovery ---
+#alias {zr}     {rest}
+#alias {zslp}   {sleep}
+#alias {zwa}    {wake}
+#alias {zstand} {stand}
+#alias {zdrink} {drink %1}
+#alias {zeat}   {eat %1}
+
+#nop --- Doors ---
+#alias {zop}   {open %1}
+#alias {zcl}   {close %1}
+#alias {zlock} {lock %1}
+#alias {zunl}  {unlock %1}
+
+#nop --- Informative triggers ONLY: they print a banner, they send NOTHING ---
+#action {You are hungry.} {#showme <118> [kit] HUNGRY}
+#action {You are thirsty.} {#showme <118> [kit] THIRSTY}
+#action {you are starving} {#showme <118> [kit] STARVING}
+#action {PANIC! You couldn't escape} {#showme <118> [kit] FLEE FAILED - get out, then rest}
+#action {You flee head over heels} {#showme <122> [kit] FLED - check the room and exits now}
+#action {You smash into} {#showme <118> [kit] YOUR BASH MISSED - you are down}
+#action {is dead! R.I.P.} {#showme <122> [kit] MOB DEAD}
+#action {sunlight} {#showme <118> [kit] SUNLIGHT cue}
+
+#nop ==========================================================================
+#nop ENEMY-PLAYER ALERTS - VISUAL ONLY. Recolour lines, print a banner and ring
+#nop the terminal bell. Every reaction (flee, escape, fight) is typed by hand.
+#nop Enemy players show between asterisks: "*a Dwarf* has arrived from the south."
+#nop ==========================================================================
+#highlight {{\*[A-Za-z' -]+\*}} {bold white b red}
+#action {{^\*([A-Za-z' -]+)\* (has arrived|is standing|is resting|is sitting|is sleeping|is riding|is here|leaves)(.*)$}} {
+  #bell;
+  #line ignore #showme {<119>>>> ENEMY PLAYER SEEN - zf/F1 = flee, esc/F2 = run your escape route <<<}
+}
+#highlight {{^.* (hits|cleaves|slashes|pierces|crushes|pounds|bashes|smites|stabs|bites|claws|strikes) your .*$}} {light red}
+#highlight {{^.* (starts|begins) (fighting|attacking) you.*$}} {bold white b red}
+#action {{^(.*) (bashes you|attacks you|charges at you|starts fighting you|backstabs you)(.*)$}} {
+  #bell;
+  #line ignore #showme {<119>>>> YOU ARE ATTACKED - check who; F1 to flee (if bashed, stand up first) <<<}
+}
+
+#nop ==========================================================================
+#nop ONE-KEY ESCAPES (manual). F1 = flee. F2 = run the escape route you set with
+#nop   setesc followed by a braced list of commands, see the README example
+#nop Flee is random: inside a fight press F1 first, then F2 once you are out.
+#nop ==========================================================================
+#var esc_route {}
+#alias {ff}     {flee}
+#alias {esc}    {#if {"$esc_route" == ""} {#showme <118> [esc] no route set: use setesc} {$esc_route}}
+#alias {setesc} {#var esc_route %0;#showme {<122>[esc] route = $esc_route}}
+#macro {\eOP}   {flee}
+#macro {\e[11~} {flee}
+#macro {\eOQ}   {esc}
+#macro {\e[12~} {esc}
+
+#showme <122> [kit] manual helpers loaded (no auto-combat). zs zl zh zk zb zf ... F1=flee F2=esc
