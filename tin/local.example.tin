@@ -1,0 +1,8 @@
+#nop Optional: copy to tin/local.tin for your own additions (it is git-ignored).
+#nop It is read inside the game session after everything else.
+#nop Example: your own login triggers, using placeholders you replace yourself.
+#nop Keep anything private OUT of files you share. Prefer a file only you can read.
+#nop
+#nop #action {YOUR LOGIN PROMPT TEXT} {YOUR REPLY}
+#nop
+#nop (This kit ships no autologin on purpose.)
