@@ -1,0 +1,34 @@
+#nop ===========================================================================
+#nop Keepalive + brief mode (inside the game session).
+#nop After the login text is seen, send the one-time settings from config.tin,
+#nop then ping the server on a timer so a half-open link is noticed.
+#nop Timers only send harmless read-only commands (score, info).
+#nop ===========================================================================
+#var mume_logged_in 0
+#nop Defaults, in case the config file leaves them out (set a command to {} to disable it).
+#if {&{mume_ka_score_every} == 0} {#var mume_ka_score_every 90}
+#if {&{mume_ka_info_every} == 0} {#var mume_ka_info_every 600}
+#if {&{mume_login_cmd_1} == 0} {#var mume_login_cmd_1 {brief}}
+#if {&{mume_login_cmd_2} == 0} {#var mume_login_cmd_2 {change linkdrop 0}}
+#if {&{mume_login_cmd_3} == 0} {#var mume_login_cmd_3 {change spam description off}}
+#if {&{mume_login_pattern} == 0} {#var mume_login_pattern {Welcome to the land of Middle-earth}}
+
+#action {$mume_login_pattern} {
+  #if {"$mume_logged_in" == "0"} {
+    #var mume_logged_in 1;
+    #showme <122> [mume] Login text seen - applying settings and keepalive;
+    #if {"$mume_login_cmd_1" != ""} {#delay {2} {$mume_login_cmd_1}};
+    #if {"$mume_login_cmd_2" != ""} {#delay {3} {$mume_login_cmd_2}};
+    #if {"$mume_login_cmd_3" != ""} {#delay {4} {$mume_login_cmd_3}}
+  }
+}
+
+#nop mume_settings re-sends the login settings by hand, for example after a reconnect.
+#alias {mume_settings} {
+  #if {"$mume_login_cmd_1" != ""} {$mume_login_cmd_1};
+  #if {"$mume_login_cmd_2" != ""} {$mume_login_cmd_2};
+  #if {"$mume_login_cmd_3" != ""} {$mume_login_cmd_3}
+}
+
+#ticker {mume_keepalive} {#if {"$mume_logged_in" == "1"} {score}} {$mume_ka_score_every}
+#ticker {mume_info_ka} {#if {"$mume_logged_in" == "1"} {info}} {$mume_ka_info_every}
