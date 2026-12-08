@@ -1,0 +1,12 @@
+#nop ===========================================================================
+#nop Per-session setup: read inside the game session by reconnect.tin.
+#nop Manual play only: nothing here fights, flees or walks for you.
+#nop ===========================================================================
+#read {tin/keepalive.tin}
+#read {tin/manual.tin}
+#read {tin/travel.tin}
+#read {tin/logout-guard.tin}
+#read {tin/watchdog.tin}
+#nop Optional personal file (git-ignored), read only if it exists.
+#script {mume_local_chk} {test -f tin/local.tin && echo 1 || echo 0}
+#if {"$mume_local_chk[1]" == "1"} {#read {tin/local.tin}}
