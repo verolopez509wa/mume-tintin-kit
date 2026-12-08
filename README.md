@@ -23,7 +23,7 @@ link healthy and gives you shortcuts. It does not play for you.
 ```
 sudo apt install tintin++ tmux python3              # Debian/Ubuntu; any tintin++ 2.02+ works
 cp config.example.tin config.tin                    # then set mume_host and mume_port in it
-tmux new -s mume bin/mume-kit                       # add --proxy to go through the keepalive proxy
+tmux new -s mume sh bin/mume-kit     # add --proxy to go through the keepalive proxy
 # log in by hand at the prompt (the kit ships no autologin and stores no credentials)
 python3 tests/run_tests.py                          # optional: run the test suite (no real game needed)
 ```
@@ -40,7 +40,7 @@ MUME's host and port are public: look them up on MUME's own website and put them
 | `zh zk zb zbd zf zres zass <target>` | hit, kill, bash, bash disengage, flee, rescue, assist (your choice, each time) |
 | `setesc {s;e;e;n}` then `esc` | Store and run your own escape route. F1 = flee, F2 = run it |
 | `mume_settings` | Re-send the login settings (brief mode etc.) by hand |
-| `bin/mume-resume` | Clear the pause flag after you rented or quit |
+| `sh bin/mume-resume` | Clear the pause flag after you rented or quit |
 
 Your own additions go in `tin/local.tin` (git-ignored). Travel routes are examples for the
 orc starting area; rooms change, so re-check a route before you rely on it.
