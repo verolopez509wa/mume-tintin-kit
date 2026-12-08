@@ -1,0 +1,5 @@
+config.tin
+state/
+tin/local.tin
+__pycache__/
+*.pyc
