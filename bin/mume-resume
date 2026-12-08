@@ -3,5 +3,5 @@
 cd "$(dirname "$0")/.."
 rm -f state/paused
 mkdir -p state
-tools/log.sh state/connect.log "resume: pause flag cleared"
-echo "Pause flag cleared. Start bin/mume-kit to play."
+sh tools/log.sh state/connect.log "resume: pause flag cleared"
+echo "Pause flag cleared. Start sh bin/mume-kit to play."
