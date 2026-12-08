@@ -1,0 +1,73 @@
+#nop ==========================================================================
+#nop TRAVEL macros (example routes for the orc starting area) (speedwalks). Fixed command lists, run by hand.
+#nop Each alias lists its REQUIRED START ROOM. Wrong start = wrong place.
+#nop No combat, no triggers, no decisions. Abort with #path / just stop typing.
+#nop Routes were walked by hand in game unless marked UNVERIFIED. Rooms can change: re-check before relying on one.
+#nop Loaded by tin/session.tin. Add your own routes the same way, always naming the start room.
+#nop ==========================================================================
+
+#nop ---- From ORC LIVING AREA (the one with the Board of the Tarkhnarb) ----
+#nop START: Orc Living Area [board]
+#alias {go_inn}        {s;s}
+#alias {go_humid}      {s;s;d}
+#alias {go_commissary} {e;n;e;e;s;s;w}
+#alias {go_armourer}   {e;n;e;e;n}
+#alias {go_cavern}     {e;n;e;e}
+#alias {go_barricade}  {e;n;n;w;w;w;w;w;w}
+#alias {go_guardroom}  {e;n;n;w;w;w;w;w;w;open stonedoor;n}
+#alias {go_warguild}   {e;n;n;w;w;w;w;s;s;s;e;e;s;s;e;s;s;w}
+
+#nop ---- Back home to the board ----
+#nop START: Orc Sleeping Warrens (inn)
+#alias {inn_board}     {n;n}
+#nop START: Humid Cave
+#alias {humid_board}   {u;n;n}
+#nop START: Commissary (reverse of confirmed route)
+#alias {comm_board}    {e;n;n;w;w;s;w}
+#nop START: A Blasted Furnace (Kormock)
+#alias {arm_board}     {s;w;w;s;w}
+#nop START: Orc Guard Room
+#alias {guard_board}   {s;e;e;e;e;e;e;s;s;w}
+#alias {guard_inn}     {s;e;e;e;e;e;e;s;s;w;s;s}
+
+#nop ---- Commissary <-> Armourer ----
+#nop START: Commissary (reverse of confirmed route)
+#alias {comm_arm}      {e;n;n;n}
+#nop START: A Blasted Furnace
+#alias {arm_comm}      {s;s;s;w}
+
+#nop ---- Warrior guild (Chamber of Combat, orkish master-warrior) ----
+#nop START: Chamber of Combat -> Steep Tunnel intersection (observed: e w w reached Tunnel Junction)
+#alias {wguild_steep}  {e;n;n;w;n;n;w;w;n;n;n}
+#nop START: Chamber of Combat -> Orc Living Area board (walked to Steep intersection, rest confirmed)
+#alias {wguild_board}  {e;n;n;w;n;n;w;w;n;n;n;e;e;e;e;s;s;w}
+
+#nop ---- Ranger guild (Warg Kennels, heavily scarred orc: ride/climb/swim) ----
+#nop START: Cavern hub (N of it = Blasted Furnace)
+#alias {go_rangerguild} {e;s;s;e;e;e;e;n;n;e;e;e;e;e;e;n;e;e;e;s;e;e;s;open irongate;s;e}
+#nop START: Warg Kennels -> Cavern hub (UNVERIFIED: computed reverse of the confirmed route)
+#alias {rguild_cavern}  {w;n;n;w;w;n;w;w;w;s;w;w;w;w;w;w;s;s;w;w;w;w;n;n;w}
+
+#nop ---- Guard Room <-> Underground Junction / Wet Tunnel (salamanders) ----
+#nop START: Orc Guard Room. Must be SPEAKING ORKISH. Monitor opens irondoor after ~2s.
+#alias {go_wet}        {say open;#delay {3} {w;s;w;w;n}}
+#alias {go_junction}   {say open;#delay {3} {w;s;w;w}}
+#nop START: Wet Tunnel -> Guard Room (call for the irondoor at Small Cave)
+#alias {wet_guard}     {s;e;e;n;call;#delay {3} {e}}
+#nop START: Underground Junction -> Guard Room
+#alias {junc_guard}    {e;e;n;call;#delay {3} {e}}
+
+#nop ---- Outside: Guard Room <-> High Pass trail (east side) ----
+#nop START: Orc Guard Room -> Trail at a Cave (closes the crack behind you)
+#alias {go_out}        {u;open crack;s;close crack;s}
+#nop START: Trail at a Cave -> Orc Guard Room
+#alias {out_in}        {n;open crack;n;close crack;d}
+#nop START: Trail at a Cave -> North of a Ford (Old Dwarven Road, Beorning land: PK risk)
+#alias {cave_ford}     {e;e;d;d;e;e;e}
+#nop START: North of a Ford -> Trail at a Cave
+#alias {ford_cave}     {w;w;w;u;u;w;w;n}
+#nop START: North of a Ford -> blackberry shrub (Mixed Forest). Trolls 1 room EAST of it!
+#alias {ford_berries}  {n;e}
+
+#nop ---- Help ----
+#alias {travel_help}   {#showme <128>[travel] board: go_inn go_humid go_commissary go_armourer go_cavern go_barricade go_guardroom go_warguild | home: inn_board humid_board comm_board arm_board guard_board guard_inn wguild_board | cavern: go_rangerguild | kennels: rguild_cavern | guardroom: go_wet go_junction go_out | wet_guard junc_guard | trail-cave: out_in cave_ford | ford: ford_cave ford_berries}
