@@ -1,0 +1,7 @@
+#!/bin/sh
+# Clear the pause flag (set by rent/quit) so auto-reconnect works again.
+cd "$(dirname "$0")/.."
+rm -f state/paused
+mkdir -p state
+tools/log.sh state/connect.log "resume: pause flag cleared"
+echo "Pause flag cleared. Start bin/mume-kit to play."
