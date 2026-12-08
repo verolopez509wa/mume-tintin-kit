@@ -1,0 +1,24 @@
+#!/bin/sh
+# Start the kit: optional keepalive proxy + tintin++ session.
+#   bin/mume-kit            connect directly to mume_host:mume_port
+#   bin/mume-kit --proxy    start tools/keepalive-proxy.py first and connect through it
+# Run it inside tmux so it survives a closed terminal:  tmux new -s mume bin/mume-kit
+set -e
+cd "$(dirname "$0")/.."
+[ -f config.tin ] || { cp config.example.tin config.tin; echo "Created config.tin - edit mume_host and mume_port, then run again."; exit 1; }
+command -v tt++ >/dev/null 2>&1 || { echo "tt++ not found. Install tintin++ (see README)."; exit 1; }
+mkdir -p state
+if [ "$1" = "--proxy" ]; then
+  # Read host/port from config.tin (lines like:  #var mume_host {HOST})
+  host=$(sed -n 's/^#var mume_host {\(.*\)}.*/\1/p' config.tin | head -n1)
+  port=$(sed -n 's/^#var mume_port {\(.*\)}.*/\1/p' config.tin | head -n1)
+  case "$host$port" in *YOUR_*) echo "Set mume_host and mume_port in config.tin first."; exit 1;; esac
+  python3 tools/keepalive-proxy.py --remote-host "$host" --remote-port "$port" --port 14242 2>>state/proxy.log &
+  proxy_pid=$!
+  trap 'kill $proxy_pid 2>/dev/null' EXIT
+  printf '#var mume_connect_host {localhost}\n#var mume_connect_port {14242}\n' > state/proxy.tin
+  sleep 1
+else
+  rm -f state/proxy.tin
+fi
+tt++ -G tin/main.tin
