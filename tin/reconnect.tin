@@ -1,0 +1,46 @@
+#nop ===========================================================================
+#nop Pause-aware reconnect (global session). Read by main.tin.
+#nop Pause flag: $mume_state_dir/paused. While it exists nothing reconnects.
+#nop It is set by the rent/quit aliases (see logout-guard.tin) and removed by
+#nop bin/mume-resume. Every decision is appended to $mume_state_dir/connect.log.
+#nop ===========================================================================
+
+#if {&{mume_state_dir} == 0} {#var mume_state_dir {state}}
+#if {&{mume_reconnect_delay} == 0} {#var mume_reconnect_delay 8}
+#var mume_pause_flag {$mume_state_dir/paused}
+#var mume_connect_log {$mume_state_dir/connect.log}
+#var mume_log_tool {tools/log.sh}
+#system mkdir -p $mume_state_dir
+
+#nop mume_reconnect: connect unless paused. Re-checks the flag at call time.
+#alias {mume_reconnect} {
+  #script {mume_pausechk} {test -f $mume_pause_flag && echo 1 || echo 0};
+  #if {"$mume_pausechk[1]" == "1"} {
+    #showme <138> [mume] PAUSED (intentional rent/quit) - not reconnecting. Run bin/mume-resume to play again.;
+    #script {mume_ev_tmp} {$mume_log_tool $mume_connect_log "reconnect: pause flag present - staying logged out"}
+  } {
+    #showme <118> [mume] Connecting to $mume_connect_host:$mume_connect_port ...;
+    #script {mume_ev_tmp} {$mume_log_tool $mume_connect_log "reconnect: connecting"};
+    #var mume_logged_in 0;
+    #session mume $mume_connect_host $mume_connect_port tin/session.tin
+  }
+}
+
+#nop Session events run in the global session, so use an UNNAMED #delay here.
+#event {SESSION DISCONNECTED} {
+  #gts;
+  #showme <118> [mume] Session %0 disconnected - checking pause flag in $mume_reconnect_delay s...;
+  #script {mume_ev_tmp} {$mume_log_tool $mume_connect_log "event: session disconnected - reconnect scheduled"};
+  #delay {$mume_reconnect_delay} {mume_reconnect}
+}
+
+#event {SESSION TIMED OUT} {
+  #gts;
+  #showme <118> [mume] Session timed out - checking pause flag in $mume_reconnect_delay s...;
+  #script {mume_ev_tmp} {$mume_log_tool $mume_connect_log "event: session timed out - reconnect scheduled"};
+  #delay {$mume_reconnect_delay} {mume_reconnect}
+}
+
+#event {SESSION CONNECTED} {
+  #showme <122> [mume] Connected.
+}
