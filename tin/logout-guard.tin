@@ -1,0 +1,44 @@
+#nop ===========================================================================
+#nop Logout guard (read inside the game session).
+#nop An intentional "rent" or "quit" sets the pause flag so the reconnect logic
+#nop stands down until you run bin/mume-resume. If the logout did NOT happen
+#nop (the command was refused), the session is still alive 15 s later and the
+#nop flag is cleared again, so a later real link drop still reconnects.
+#nop ===========================================================================
+#if {&{mume_pause_clear_after} == 0} {#var mume_pause_clear_after 15}
+#alias {mume_pause_set} {
+  #system touch $mume_pause_flag;
+  #showme <138> [mume] Logout intent ($mume_pause_why) - auto-reconnect paused;
+  #delay {mume_pause_clear} {
+    #system rm -f $mume_pause_flag;
+    #showme <138> [mume] Still connected $mume_pause_clear_after s after $mume_pause_why - pause flag cleared (auto-reconnect armed)
+  } {$mume_pause_clear_after}
+}
+
+#nop Bare "rent" only: "rent <something>" does not log you out.
+#alias {rent} {
+  #if {"%0" == ""} {
+    #var mume_pause_why rent;
+    mume_pause_set
+  };
+  #send {rent %0}
+}
+
+#nop Any quit form (quit / quit for real / ...).
+#alias {quit} {
+  #var mume_pause_why quit;
+  mume_pause_set;
+  #send {quit %0}
+}
+
+#nop Backup triggers on MUME's rent confirmation text, in case rent was sent
+#nop with #send (bypassing the alias).
+#action {stores your equipment in a private niche.} {
+  #system touch $mume_pause_flag;
+  #undelay {mume_pause_clear};
+  #showme <138> [mume] Rent confirmed - staying logged out (pause flag set)
+}
+#action {helps you into your niche and locks it} {
+  #system touch $mume_pause_flag;
+  #undelay {mume_pause_clear}
+}
