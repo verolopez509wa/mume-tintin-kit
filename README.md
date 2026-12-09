@@ -71,6 +71,19 @@ after an unplanned drop. Windows and macOS are untested.
 The ideas come from a private setup used for hands-on play sessions. Bug reports and fixes
 are welcome.
 
+## Design rules
+
+- No autologin and no stored credentials. You type your own login.
+- Manual play only. Nothing fights, flees or walks unless you type it.
+- Pause-aware. After `rent` or `quit` the kit stays logged out until you clear the flag.
+- Nothing is hard-coded: host and port come from your own `config.tin`.
+- Built with Grok, then checked by running it: a local test double for the repeatable checks, and a live session for the rest.
+
+## Next
+
+- Run a longer live session that includes a real link drop, to verify the watchdog and reconnect on the real game.
+- Check the remaining travel routes live.
+
 ## License
 
 License: MIT (see `LICENSE`). Copyright (c) 2026 Veronica Lopez.
